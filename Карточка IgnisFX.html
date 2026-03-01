@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IgnisFX — Торговый советник по золоту</title>
+    <!-- Подключение шрифтов Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* СБРОС И ОСНОВНЫЕ СТИЛИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0c10 0%, #1a1f2e 100%);
+            color: #E0E4EB;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Цветовая схема */
+        :root {
+            --red-primary: #E31B23;
+            --red-light: #FF4D55;
+            --red-dark: #B1121A;
+            --blue-primary: #1E3C8F;
+            --blue-light: #2B4FB0;
+            --blue-dark: #132B63;
+            --green-profit: #28A745;
+            --bg-dark: #0F1219;
+            --bg-card: #1A1F2C;
+            --text-light: #F0F4FA;
+            --text-muted: #9AA8C7;
+            --gold-gradient: linear-gradient(145deg, #F9E076, #D4AF37, #996515);
+        }
+
+        /* Типографика */
+        h1, h2, h3 {
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, var(--red-primary) 0%, var(--blue-light) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: #fff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 span.red {
+            color: var(--red-primary);
+        }
+        
+        h2 span.blue {
+            color: var(--blue-light);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 60px auto;
+        }
+
+        /* Кнопки */
+        .btn {
+            display: inline-block;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, var(--red-primary), var(--red-dark));
+            color: white;
+            box-shadow: 0 10px 25px -5px rgba(227, 27, 35, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(145deg, var(--red-light), var(--red-primary));
+            transform: translateY(-3px);
+            box-shadow: 0 20px 30px -5px rgba(227, 27, 35, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(145deg, var(--blue-primary), var(--blue-dark));
+            color: white;
+            box-shadow: 0 10px 25px -5px rgba(30, 60, 143, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(145deg, var(--blue-light), var(--blue-primary));
+            transform: translateY(-3px);
+            box-shadow: 0 20px 30px -5px rgba(43, 79, 176, 0.6);
+        }
+
+        .btn-outline {
+            border: 2px solid var(--blue-light);
+            color: var(--blue-light);
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            background: var(--blue-light);
+            color: white;
+            border-color: var(--blue-light);
+        }
+
+        .btn-update {
+            background: linear-gradient(145deg, #2A3F5E, #1A2A40);
+            color: white;
+            padding: 12px 30px;
+            font-size: 1rem;
+        }
+
+        /* Индикатор подключения */
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 15px;
+            border-radius: 30px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ff4444;
+            transition: background-color 0.3s ease;
+        }
+
+        .status-indicator.connected {
+            background-color: #4CAF50;
+            box-shadow: 0 0 10px #4CAF50;
+        }
+
+        .status-indicator.connecting {
+            background-color: #FFA500;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Шапка */
+        .navbar {
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            background: rgba(10, 12, 16, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid rgba(227, 27, 35, 0.2);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--red-primary), var(--blue-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: var(--red-primary);
+        }
+
+        /* Hero секция */
+        .hero {
+            padding: 60px 0 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .stat-item {
+            text-align: left;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--red-primary), var(--blue-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Золотой слиток */
+        .gold-bars-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .gold-bar-large {
+            width: 280px;
+            height: 130px;
+            background: var(--gold-gradient);
+            border-radius: 30px;
+            position: relative;
+            box-shadow: 0 30px 40px rgba(212, 175, 55, 0.3), inset 0 -5px 15px rgba(0,0,0,0.3), inset 0 5px 15px rgba(255,255,255,0.5);
+            transform: rotate(5deg) perspective(500px) rotateY(-5deg);
+            transition: transform 0.5s ease;
+            border: 2px solid rgba(255, 215, 0, 0.6);
+        }
+        
+        .gold-bar-large::before {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+        }
+        
+        .gold-bar-large::after {
+            content: "999.9";
+            position: absolute;
+            bottom: 15px;
+            right: 25px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+        
+        .gold-bar-small {
+            width: 200px;
+            height: 40px;
+            background: var(--gold-gradient);
+            border-radius: 10px;
+            box-shadow: 0 15px 25px rgba(212, 175, 55, 0.4), inset 0 -3px 8px rgba(0,0,0,0.2), inset 0 3px 8px rgba(255,255,255,0.5);
+            transform: rotate(-3deg) translateX(-30px);
+            border: 1px solid rgba(255, 215, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gold-bar-small::before {
+            content: "IgnisFX";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: rgba(0, 0, 0, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .gold-shine {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shine 4s infinite;
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 120%; }
+            100% { left: 120%; }
+        }
+
+        /* Карточки преимуществ */
+        .features {
+            padding: 80px 0;
+            background: linear-gradient(145deg, #121725, #0D1019);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            padding: 40px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(227, 27, 35, 0.2);
+            transition: transform 0.3s, border-color 0.3s;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card:nth-child(even) {
+            border-color: rgba(30, 60, 143, 0.3);
+        }
+        
+        .feature-card:nth-child(even):hover {
+            border-color: var(--blue-light);
+        }
+        
+        .feature-card:nth-child(odd):hover {
+            border-color: var(--red-primary);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .feature-card:nth-child(odd) h3 {
+            color: var(--red-light);
+        }
+        
+        .feature-card:nth-child(even) h3 {
+            color: var(--blue-light);
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+        }
+
+        /* О продукте */
+        .about {
+            padding: 100px 0;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .about-image {
+            background: linear-gradient(145deg, #1E2435, #131825);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid rgba(227, 27, 35, 0.2);
+            text-align: center;
+        }
+
+        .gold-bar-mini {
+            width: 100%;
+            height: 200px;
+            background: var(--gold-gradient);
+            border-radius: 30px;
+            box-shadow: 0 20px 30px rgba(212, 175, 55, 0.3), inset 0 -5px 15px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255, 215, 0, 0.6);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: rgba(0,0,0,0.5);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        .about-list {
+            list-style: none;
+            margin: 30px 0;
+        }
+
+        .about-list li {
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .about-list li:nth-child(odd)::before {
+            content: '🔴';
+            position: absolute;
+            left: 0;
+        }
+        
+        .about-list li:nth-child(even)::before {
+            content: '🔵';
+            position: absolute;
+            left: 0;
+        }
+
+        /* Тарифы */
+        .pricing {
+            padding: 80px 0;
+            background: linear-gradient(145deg, #121725, #0D1019);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 900px;
+            margin: 40px auto 0;
+        }
+
+        .pricing-card {
+            background: var(--bg-card);
+            border-radius: 30px;
+            padding: 50px 30px;
+            text-align: center;
+            border: 1px solid rgba(227, 27, 35, 0.2);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card.popular {
+            border-color: var(--red-primary);
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(227, 27, 35, 0.25);
+            background: linear-gradient(145deg, #1E2438, #141A2A);
+        }
+
+        .pricing-card.popular::before {
+            content: '🔥 BEST SELLER';
+            position: absolute;
+            top: 20px;
+            right: -35px;
+            background: var(--red-primary);
+            color: white;
+            padding: 8px 40px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transform: rotate(45deg);
+        }
+        
+        .pricing-card:not(.popular) {
+            border-color: rgba(30, 60, 143, 0.2);
+        }
+
+        .price {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--red-primary), var(--blue-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .price small {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            margin: 30px 0;
+            color: var(--text-muted);
+        }
+
+        .pricing-card ul li {
+            margin-bottom: 10px;
+        }
+
+        /* Статистика — всегда видна */
+        .statistics {
+            padding: 80px 0;
+            background: linear-gradient(145deg, #0F1320, #0A0D16);
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stats-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .last-update {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 15px;
+            border-radius: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 25px;
+            padding: 25px;
+            border: 1px solid rgba(227, 27, 35, 0.2);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--blue-light);
+        }
+
+        .stat-card-title {
+            color: var(--text-muted);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .stat-card-value.updated {
+            color: var(--green-profit);
+            animation: pulse-green 0.5s ease;
+        }
+
+        @keyframes pulse-green {
+            0% { color: #fff; }
+            50% { color: var(--green-profit); }
+            100% { color: #fff; }
+        }
+
+        .stat-card-change {
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .change-positive {
+            color: var(--green-profit);
+        }
+
+        .change-negative {
+            color: var(--red-primary);
+        }
+
+        .open-positions {
+            background: var(--bg-card);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(227, 27, 35, 0.2);
+        }
+
+        .positions-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .positions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .position-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+        }
+
+        .position-label {
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .position-count {
+            font-size: 2rem;
+            font-weight: 700;
+            transition: color 0.3s ease;
+        }
+
+        .position-count.updated {
+            animation: pulse-count 0.5s ease;
+        }
+
+        @keyframes pulse-count {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .position-buy .position-count {
+            color: var(--blue-light);
+        }
+
+        .position-sell .position-count {
+            color: var(--red-primary);
+        }
+
+        .position-total .position-count {
+            background: linear-gradient(135deg, var(--red-primary), var(--blue-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .recent-trades {
+            background: var(--bg-card);
+            border-radius: 25px;
+            padding: 30px;
+            border: 1px solid rgba(227, 27, 35, 0.2);
+        }
+
+        .recent-trades h3 {
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .trades-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .trades-table th {
+            text-align: left;
+            padding: 15px 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .trades-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .trade-type-buy {
+            color: var(--blue-light);
+            font-weight: 600;
+        }
+
+        .trade-type-sell {
+            color: var(--red-primary);
+            font-weight: 600;
+        }
+
+        .trade-profit-positive {
+            color: var(--green-profit);
+            font-weight: 600;
+        }
+
+        .trade-profit-negative {
+            color: var(--red-primary);
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 40px 0;
+            border-top: 2px solid;
+            border-image: linear-gradient(90deg, var(--red-primary), var(--blue-light)) 1;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        
+        /* Контактная информация */
+        .contact-info {
+            margin: 25px 0 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .telegram-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(145deg, #2AABEE, #229ED9);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(42, 171, 238, 0.3);
+            margin-top: 15px;
+        }
+        
+        .telegram-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(42, 171, 238, 0.5);
+        }
+        
+        .telegram-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero-grid, .about-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .pricing-card.popular {
+                transform: scale(1);
+            }
+            
+            .gold-bar-large {
+                width: 220px;
+                height: 100px;
+            }
+            
+            .gold-bar-small {
+                width: 160px;
+            }
+
+            .positions-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .trades-table {
+                font-size: 0.9rem;
+            }
+            
+            .trades-table th, 
+            .trades-table td {
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="logo">IgnisFX</div>
+            <div class="nav-links">
+                <a href="#statisticsSection">Статистика</a>
+                <a href="#featuresSection">Преимущества</a>
+                <a href="#aboutSection">О советнике</a>
+                <a href="#pricingSection">Тарифы</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero секция -->
+    <section id="heroSection" class="hero">
+        <div class="container hero-grid">
+            <div>
+                <h1>IgnisFX — Торговля золотом на автопилоте</h1>
+                <p>Профессиональный торговый советник для MetaTrader, специализирующийся на XAU/USD. Точность, скорость, прибыль.</p>
+                <div class="hero-buttons">
+                    <a href="#pricingSection" class="btn btn-primary">Начать торговать</a>
+                    <a href="#featuresSection" class="btn btn-outline">Узнать больше</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">89%</div>
+                        <div class="stat-label">Точность сигналов</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">5+</div>
+                        <div class="stat-label">Лет оптимизации</div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="gold-bars-container">
+                    <div class="gold-bar-large">
+                        <div class="gold-shine"></div>
+                    </div>
+                    <div class="gold-bar-small">
+                        <div class="gold-shine"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Статистика -->
+    <section id="statisticsSection" class="statistics">
+        <div class="container">
+            <h2>Статистика <span class="red">торговли</span></h2>
+            
+            <div class="stats-header">
+                <div class="connection-status">
+                    <span class="status-indicator" id="connectionIndicator"></span>
+                    <span id="connectionText">Подключение...</span>
+                </div>
+                <div class="stats-controls">
+                    <div class="last-update" id="lastUpdate">Ожидание данных...</div>
+                    <button class="btn btn-update" onclick="fetchStatistics()">
+                        🔄 Обновить сейчас
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Основные показатели -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-title">Просадка за день</div>
+                    <div class="stat-card-value" id="drawdownDay">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-title">Просадка за неделю</div>
+                    <div class="stat-card-value" id="drawdownWeek">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-title">Просадка за месяц</div>
+                    <div class="stat-card-value" id="drawdownMonth">--</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-title">Прибыль за день</div>
+                    <div class="stat-card-value" id="profitDay">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-title">Прибыль за неделю</div>
+                    <div class="stat-card-value" id="profitWeek">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-title">Прибыль за месяц</div>
+                    <div class="stat-card-value" id="profitMonth">--</div>
+                </div>
+            </div>
+            
+            <!-- Открытые позиции -->
+            <div class="open-positions">
+                <h3 class="positions-title">📊 Открытые позиции</h3>
+                <div class="positions-grid">
+                    <div class="position-item position-buy">
+                        <div class="position-label">BUY</div>
+                        <div class="position-count" id="positionsBuy">0</div>
+                    </div>
+                    <div class="position-item position-sell">
+                        <div class="position-label">SELL</div>
+                        <div class="position-count" id="positionsSell">0</div>
+                    </div>
+                    <div class="position-item position-total">
+                        <div class="position-label">Всего</div>
+                        <div class="position-count" id="positionsTotal">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Последние сделки -->
+            <div class="recent-trades">
+                <h3>📋 Последние сделки</h3>
+                <table class="trades-table">
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Тип</th>
+                            <th>Объем</th>
+                            <th>Цена</th>
+                            <th>Прибыль</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tradesTableBody">
+                        <tr><td colspan="5" style="text-align: center;">Данные от сервера отсутствуют</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Преимущества -->
+    <section id="featuresSection" class="features">
+        <div class="container">
+            <h2>Почему <span class="red">Ignis</span><span class="blue">FX</span>?</h2>
+            <div class="section-subtitle">Торговля золотом требует особого подхода. Наш алгоритм учитывает все нюансы.</div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Молниеносная скорость</h3>
+                    <p>Анализ рынка и открытие сделок за доли секунды. Никаких проскальзываний.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Защита от резких импульсов</h3>
+                    <p>Советник защищен от резких импульсов на рынке. Встроенный механизм защиты депозита. Не торгует в опасные новости.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Адаптивность</h3>
+                    <p>Подстраивается под любые рыночные условия: тренд, флэт, высокая волатильность.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- О советнике -->
+    <section id="aboutSection" class="about">
+        <div class="container about-grid">
+            <div class="about-image">
+                <div class="gold-bar-mini">
+                    <span style="opacity: 0.5;">GOLD</span>
+                </div>
+                <h3 style="color: #fff; margin-top: 20px;">XAU/USD — наша стихия</h3>
+                <p style="color: var(--text-muted);">Специализация только на золоте позволяет достичь максимальной эффективности.</p>
+            </div>
+            <div>
+                <h2>Создан для <span class="red">Gold</span> <span class="blue">Markets</span></h2>
+                <p style="margin-bottom: 20px;">IgnisFX — это не просто очередной советник. Это результат многолетних исследований рынка золота. Мы объединили технический анализ, фундаментальные факторы и нейросетевую фильтрацию шумов.</p>
+                <ul class="about-list">
+                    <li>Торгует только XAUUSD (Gold против доллара).</li>
+                    <li>Использует динамический лот в зависимости от волатильности.</li>
+                    <li><strong>Работает на M5 таймфрейме.</strong></li>
+                </ul>
+                <a href="#pricingSection" class="btn btn-secondary">Выбрать тариф</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Тарифы -->
+    <section id="pricingSection" class="pricing">
+        <div class="container">
+            <h2>Выберите свой <span class="red">план</span></h2>
+            <div class="section-subtitle">Доступ к лучшему алгоритму для золота. Обновления бесплатно.</div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Копи-трейдинг</h3>
+                    <div class="price">$1000</div>
+                    <ul>
+                        <li>✔ Копи-трейдинг</li>
+                    </ul>
+                    <a href="https://t.me/Tikhomir_V8" target="_blank" class="btn btn-outline" style="width: 100%;">Купить</a>
+                </div>
+                <div class="pricing-card popular">
+                    <h3>Файл советника</h3>
+                    <div class="price">$2500</div>
+                    <ul>
+                        <li>✔ Файл советника (.ex5)</li>
+                    </ul>
+                    <a href="https://t.me/Tikhomir_V8" target="_blank" class="btn btn-primary" style="width: 100%;">Купить сейчас</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакты / Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="logo" style="margin-bottom: 20px;">IgnisFX</div>
+            <div class="contact-info">
+                <a href="https://t.me/Tikhomir_V8" target="_blank" class="telegram-link">
+                    <span class="telegram-icon">📱</span> @Tikhomir_V8
+                </a>
+            </div>
+            <p style="margin-bottom: 10px;">Торговля на рынке Forex сопряжена с высоким риском.</p>
+            <p>© 2026 IgnisFX. Все права защищены. Не является инвестиционной рекомендацией.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Конфигурация
+        const CONFIG = {
+            SERVER_URL: 'http://127.0.0.1:8787/api/stats',
+            UPDATE_INTERVAL: 5000
+        };
+
+        // Глобальные переменные
+        let updateTimer = null;
+        let lastData = null;
+
+        // Функции для статистики и подключения
+        function updateConnectionStatus(status, message) {
+            const indicator = document.getElementById('connectionIndicator');
+            const text = document.getElementById('connectionText');
+            
+            indicator.className = 'status-indicator';
+            if (status === 'connected') {
+                indicator.classList.add('connected');
+                text.textContent = message || 'Подключено к серверу';
+            } else if (status === 'connecting') {
+                indicator.classList.add('connecting');
+                text.textContent = message || 'Подключение...';
+            } else {
+                indicator.classList.remove('connected', 'connecting');
+                text.textContent = message || 'Нет подключения';
+            }
+        }
+
+        function formatCurrency(value) {
+            if (value === undefined || value === null) return '--';
+            const num = parseFloat(value);
+            if (isNaN(num)) return '--';
+            return (num >= 0 ? '+' : '') + '$' + num.toFixed(2);
+        }
+
+        function animateElement(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.classList.add('updated');
+                setTimeout(() => element.classList.remove('updated'), 500);
+            }
+        }
+
+        // Основная функция получения данных с сервера
+        async function fetchStatistics() {
+            try {
+                updateConnectionStatus('connecting', 'Запрос данных...');
+                
+                const response = await fetch(CONFIG.SERVER_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    mode: 'cors',
+                    cache: 'no-cache'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Получены данные:', data);
+                
+                // Анимируем обновление карточек
+                const elements = ['drawdownDay', 'drawdownWeek', 'drawdownMonth', 
+                                 'profitDay', 'profitWeek', 'profitMonth',
+                                 'positionsBuy', 'positionsSell', 'positionsTotal'];
+                elements.forEach(id => animateElement(id));
+                
+                // Обновляем значения на странице
+                document.getElementById('drawdownDay').textContent = formatCurrency(data.drawdown_current);
+                document.getElementById('drawdownWeek').textContent = formatCurrency(data.drawdown_week);
+                document.getElementById('drawdownMonth').textContent = formatCurrency(data.drawdown_month);
+                document.getElementById('profitDay').textContent = formatCurrency(data.profit_today);
+                document.getElementById('profitWeek').textContent = formatCurrency(data.profit_week);
+                document.getElementById('profitMonth').textContent = formatCurrency(data.profit_month);
+                document.getElementById('positionsBuy').textContent = data.positions_buy ?? 0;
+                document.getElementById('positionsSell').textContent = data.positions_sell ?? 0;
+                document.getElementById('positionsTotal').textContent = data.positions_total ?? 0;
+                
+                document.getElementById('lastUpdate').textContent = 'Обновлено: ' + new Date().toLocaleTimeString();
+                
+                updateConnectionStatus('connected', 'Данные загружены');
+                
+            } catch (error) {
+                console.error('Ошибка при получении данных:', error);
+                updateConnectionStatus('disconnected', 'Ошибка подключения к серверу');
+                
+                // Показываем заглушку в таблице сделок, если её нет
+                const tbody = document.getElementById('tradesTableBody');
+                if (tbody.children.length === 1 && tbody.children[0].colSpan === 5) {
+                    // уже есть заглушка
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Сервер недоступен</td></tr>';
+                }
+            }
+        }
+
+        function startAutoUpdate() {
+            if (updateTimer) clearInterval(updateTimer);
+            fetchStatistics(); // первый вызов
+            updateTimer = setInterval(fetchStatistics, CONFIG.UPDATE_INTERVAL);
+        }
+
+        function stopAutoUpdate() {
+            if (updateTimer) {
+                clearInterval(updateTimer);
+                updateTimer = null;
+            }
+        }
+
+        // Инициализация при загрузке страницы
+        window.onload = function() {
+            // Запускаем автообновление статистики с реального сервера
+            startAutoUpdate();
+            
+            // Плавный скролл для якорных ссылок
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        };
+
+        // Очистка таймера при уходе со страницы
+        window.onbeforeunload = function() {
+            stopAutoUpdate();
+        };
+    </script>
+</body>
+</html>
